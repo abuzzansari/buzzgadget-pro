@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuzzGadget Pro | Lunar Matrix Station</title>
+    <style>
+        /* THEME VARIABLES - DEEP SPACE BLACK & ELECTRIC BLUE */
+        :root {
+            --neon-primary: #00f2fe;
+            --neon-secondary: #0077ff;
+            --neon-glow: rgba(0, 242, 254, 0.25);
+            --bg-dark: #020617;
+            --panel-bg: rgba(10, 25, 47, 0.75);
+        }
+
+        .pink-theme {
+            --neon-primary: #ff007f;
+            --neon-secondary: #7928ca;
+            --neon-glow: rgba(255, 0, 127, 0.25);
+            --bg-dark: #0d001a;
+            --panel-bg: rgba(29, 0, 51, 0.75);
+        }
+
+        /* SPACE CORE ENVIRONMENT WITH EARTH LOOKOUT BACKGROUND */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            /* REALISTIC EARTH FROM MOON BACKGROUND LAYER */
+            background-image: 
+                linear-gradient(to bottom, rgba(2, 6, 23, 0.4) 60%, rgba(2, 6, 23, 0.95)),
+                url('space-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 40px;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            transition: 0.5s;
+        }
+
+        body::after {
+            content: ""; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(0deg, var(--neon-glow) 3%, transparent 100%);
+            background-size: 100% 200%; animation: laserStream 12s linear infinite; z-index: -2; pointer-events: none;
+        }
+
+        @keyframes laserStream { 0% { background-position: 0% 0%; } 100% { background-position: 0% -200%; } }
+        .hidden { display: none !important; }
+
+        /* INTRO WELCOME SPLASH FRONT PAGE LAYER */
+        .welcome-splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(2, 6, 23, 0.2), rgba(2, 6, 23, 0.85)), url('space-bg.jpg');
+            background-size: cover; background-position: center;
+            z-index: 9999; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; transition: all 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        
+        .welcome-splash-screen.slide-up { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+
+        .splash-title {
+            font-size: 4rem; font-weight: 900; color: #ffffff; text-align: center;
+            letter-spacing: 4px; text-shadow: 0 0 30px rgba(0, 242, 254, 0.6); margin-bottom: 30px;
+            animation: cosmicPulse 2.5s infinite ease-in-out;
+        }
+
+        @keyframes cosmicPulse {
+            0%, 100% { text-shadow: 0 0 20px rgba(0, 242, 254, 0.5); transform: scale(1); }
+            50% { text-shadow: 0 0 50px rgba(0, 242, 254, 0.9); transform: scale(1.02); }
+        }
+
+        .btn-initialize {
+            background: rgba(2, 6, 23, 0.8); border: 2px solid var(--neon-primary); color: var(--neon-primary);
+            padding: 18px 45px; font-size: 1.25rem; font-weight: bold; border-radius: 50px;
+            cursor: pointer; letter-spacing: 2px; transition: all 0.4s ease;
+            box-shadow: 0 0 20px var(--neon-glow); backdrop-filter: blur(10px);
+        }
+
+        .btn-initialize:hover {
+            background: var(--neon-primary); color: #020617; box-shadow: 0 0 40px var(--neon-primary); transform: scale(1.05);
+        }
+
+        /* CONTROL HEADER PANEL */
+        .control-panel {
+            position: fixed; top: 20px; right: 40px; z-index: 10; display: flex; align-items: center; gap: 15px;
+            background: rgba(10, 25, 47, 0.9); padding: 10px 20px; border-radius: 30px; border: 1px solid var(--neon-primary); box-shadow: 0 0 15px var(--neon-glow); backdrop-filter: blur(10px);
+        }
+
+        .toggle-btn { width: 44px; height: 22px; background-color: #1e293b; border-radius: 15px; position: relative; cursor: pointer; border: 1px solid var(--neon-primary); }
+        .toggle-ball { width: 16px; height: 16px; background-color: var(--neon-primary); border-radius: 50%; position: absolute; top: 2px; left: 3px; transition: 0.3s; }
+        .pink-theme .toggle-ball { left: 23px; }
+        .audio-node-btn { background: none; border: 1px solid var(--neon-primary); color: var(--neon-primary); border-radius: 20px; padding: 2px 10px; font-size: 0.75rem; font-weight: bold; cursor: pointer; }
+        .audio-node-btn.muted { border-color: #64748b; color: #64748b; }
+
+        /* GLASS CONTROL PANELS */
+        .login-box, .cart-container, .product-card, .search-filter-bar {
+            background: var(--panel-bg);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .login-box { border-radius: 16px; padding: 40px; width: 320px; margin: 100px auto; text-align: center; border: 2px solid var(--neon-primary); box-shadow: 0 0 25px var(--neon-glow); }
+        .input-group { margin-bottom: 25px; text-align: left; }
+        .input-group label { display: block; color: var(--neon-primary); font-size: 0.85rem; font-weight: bold; margin-bottom: 8px; }
+        .input-group input { width: 100%; padding: 12px; background: #020617; border: 1px solid #1e293b; border-radius: 8px; color: #ffffff; outline: none; }
+        .input-group input:focus { border-color: var(--neon-primary); box-shadow: 0 0 15px var(--neon-glow); }
+
+        /* LUNAR MAIN HERO DECK */
+        .cyber-banner {
+            max-width: 1200px; margin: 0 auto 40px auto;
+            background: linear-gradient(to right, rgba(2, 6, 23, 0.95) 45%, rgba(2,6,23,0.3)), url('banner.jpg');
+            background-size: cover; background-position: center; border-radius: 20px; border: 2px solid var(--neon-primary); padding: 50px;
+        }
+
+        h1 { font-size: 3.2rem; margin-bottom: 10px; text-align: center; color: #ffffff; text-shadow: 0 0 15px var(--neon-glow); font-weight: 900; }
+        .subtitle { color: var(--neon-primary); font-size: 1.1rem; margin-bottom: 40px; text-align: center; font-weight: 500; }
+
+        .search-filter-bar { max-width: 1200px; margin: 0 auto 30px auto; display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; border-radius: 14px; }
+        .search-input { width: 320px; padding: 12px 18px; background-color: #020617; border: 1px solid #1e293b; border-radius: 8px; color: #ffffff; outline: none; border-inline-end: 1px solid var(--neon-primary); }
+        
+        .category-buttons { display: flex; gap: 12px; }
+        .btn-filter { background-color: #020617; border: 1px solid #1e293b; color: #94a3b8; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+        .btn-filter.active, .btn-filter:hover { background-color: var(--neon-primary); color: #020617; border-color: var(--neon-primary); box-shadow: 0 0 15px var(--neon-glow); }
+
+        /* PRODUCT TILES DECK */
+        .main-container { display: flex; max-width: 1200px; margin: 0 auto; gap: 30px; }
+        .products-container { display: flex; gap: 25px; flex-wrap: wrap; flex: 3; }
+
+        .product-card { border-radius: 20px; padding: 20px; width: 220px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .product-card:hover { transform: translateY(-10px); border-color: var(--neon-primary); box-shadow: 0 15px 30px var(--neon-glow); }
+        
+        .img-wrapper { position: relative; border-radius: 14px; overflow: hidden; cursor: pointer; border: 1px solid #1e293b; }
+        .img-wrapper::after { content: "🔍 VIEW SPECS"; position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,242,254,0.7); color: #020617; font-weight: bold; font-size: 0.85rem; display: flex; justify-content: center; align-items: center; opacity: 0; transition: 0.2s; }
+        .pink-theme .img-wrapper::after { background: rgba(255,0,127,0.7); }
+        .img-wrapper:hover::after { opacity: 1; }
+        
+        .product-img { width: 100%; height: 165px; object-fit: cover; }
+        .product-title { color: #ffffff; font-size: 1.15rem; margin: 12px 0 5px 0; font-weight: bold; text-align: center; }
+        
+        .stock-tag { font-size: 0.85rem; margin-bottom: 8px; text-align: center; font-weight: 600; }
+        .stock-in { color: #2ed573; }
+        .stock-low { color: #ffa500; animation: pulseText 1.5s infinite; }
+        .stock-out { color: #ff4757; }
+
+        .rating-stars { display: flex; justify-content: center; gap: 4px; margin-bottom: 12px; }
+        .star { cursor: pointer; color: #475569; font-size: 1.25rem; }
+        .star.active { color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.6); }
+        .product-price { color: var(--neon-primary); font-size: 1.2rem; font-weight: bold; margin-bottom: 15px; text-align: center; }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--neon-primary), var(--neon-secondary)); color: #020617; border: none; padding: 12px 24px; font-size: 1rem; border-radius: 10px; cursor: pointer; width: 100%; font-weight: 700; transition: all 0.3s;
+        }
+        .btn-primary:hover { box-shadow: 0 0 25px var(--neon-primary); transform: scale(1.02); }
+        .btn-primary:disabled { background: #1e293b; color: #64748b; cursor: not-allowed; box-shadow: none; }
+
+        /* CART DECK CONTAINER */
+        .cart-container { border-radius: 20px; padding: 22px; flex: 1; min-width: 290px; height: fit-content; }
+        .cart-title { font-size: 1.5rem; color: #ffffff; margin-top: 0; border-bottom: 2px solid rgba(0, 242, 254, 0.2); padding-bottom: 12px; }
+        .cart-items-list { list-style: none; padding: 0; margin: 20px 0; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: #cbd5e1; }
+        .btn-delete { background: none; border: none; color: #ff4757; cursor: pointer; font-size: 1.1rem; }
+
+        .coupon-section { margin-top: 20px; display: flex; gap: 8px; }
+        .coupon-input { flex: 1; padding: 10px; background-color: #020617; border: 1px solid #1e293b; border-radius: 8px; color: #ffffff; outline: none; }
+        .btn-coupon { background-color: transparent; border: 1px solid var(--neon-primary); color: var(--neon-primary); border-radius: 8px; padding: 0 14px; cursor: pointer; font-weight: 700; }
+        .btn-coupon:hover { background-color: var(--neon-primary); color: #020617; }
+
+        /* ANALYTICS CHARTS SHEET */
+        .spend-chart-box { margin-top: 25px; border-top: 2px dashed rgba(0, 242, 254, 0.2); padding-top: 20px; }
+        .chart-title { font-size: 1rem; color: #94a3b8; font-weight: bold; margin-bottom: 15px; text-transform: uppercase; }
+        .chart-row { margin-bottom: 12px; }
+        .chart-label-group { display: flex; justify-content: space-between; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px; }
+        .chart-track { background-color: #0b0f19; height: 10px; border-radius: 5px; overflow: hidden; border: 1px solid #1e293b; }
+        .chart-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--neon-primary), var(--neon-secondary)); transition: width 0.5s; }
+
+        /* DIALOG DISPLAY OVERLAYS */
+        .modal-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(2,6,23,0.96); display: flex; justify-content: center; align-items: center; z-index: 100; backdrop-filter: blur(5px); }
+        .modal-content { background-color: #0f172a; border: 2px solid var(--neon-primary); padding: 40px; border-radius: 20px; text-align: center; box-shadow: 0 0 40px var(--neon-primary); max-width: 400px; }
+        .timer-box { background: #020617; border: 1px solid #1e293b; padding: 10px; border-radius: 8px; font-family: monospace; font-size: 1.5rem; color: #ff4757; font-weight: bold; margin: 15px 0; }
+
+        .desc-modal-content { background-color: #0b1528; border: 2px solid var(--neon-primary); border-radius: 24px; padding: 35px; width: 750px; display: flex; gap: 35px; box-shadow: 0 0 50px var(--neon-glow); position: relative; text-align: left; animation: openScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes openScale { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .desc-left-node { flex: 1.2; display: flex; flex-direction: column; gap: 15px; }
+        .desc-right-node { flex: 1.5; display: flex; flex-direction: column; justify-content: space-between; }
+        
+        .master-view-img { width: 100%; height: 260px; object-fit: cover; border-radius: 16px; border: 2px solid #1e293b; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        .angle-thumbnails-deck { display: flex; gap: 10px; justify-content: center; }
+        .thumb-node { width: 65px; height: 55px; object-fit: cover; border-radius: 8px; border: 2px solid #1e293b; cursor: pointer; transition: 0.2s; opacity: 0.6; }
+        .thumb-node:hover, .thumb-node.active-thumb { border-color: var(--neon-primary); opacity: 1; transform: scale(1.05); box-shadow: 0 0 10px var(--neon-glow); }
+        
+        .spec-list-container { background-color: #020617; border: 1px solid #1e293b; border-radius: 12px; padding: 15px; font-size: 0.9rem; line-height: 1.6; color: #94a3b8; height: 120px; overflow-y: auto; }
+        .close-desc-btn { position: absolute; top: 15px; right: 20px; background: none; border: none; color: #64748b; font-size: 1.5rem; cursor: pointer; transition: 0.2s; }
+        .close-desc-btn:hover { color: #ff4757; }
+    </style>
+</head>
+<body>
+
+    <div id="splashScreen" class="welcome-splash-screen">
+        <div class="splash-title">WELCOME TO<br><span style="color: var(--neon-primary);">BUZZGADGET PRO</span></div>
+        <button class="btn-initialize" onclick="breakSplashGate()">INITIALIZE MOON BASE SYSTEM</button>
+    </div>
+
+    <div class="control-panel">
+        <button class="audio-node-btn" id="sfxToggle" onclick="toggleAudioFX()">🔊 SFX ACTIVE</button>
+        <div style="width: 1px; height: 15px; background: #1e293b;"></div>
+        <span style="font-size: 0.75rem; font-weight: bold;" id="theme-label">CYAN MODE</span>
+        <div class="toggle-btn" onclick="toggleCyberTheme()"><div class="toggle-ball"></div></div>
+    </div>
+
+    <div id="login-section" class="login-box">
+        <h2 style="color: var(--neon-primary); font-weight: 900; letter-spacing: 1px;">BUZZGADGET PRO</h2>
+        <div class="input-group"><label>OPERATOR USERNAME</label><input type="text" id="username" value="abuzar"></div>
+        <div class="input-group"><label>DECRYPTION PASSWORD</label><input type="password" id="password" value="password123"></div>
+        <button class="btn-primary" onclick="handleLogin()">CONNECT TERMINAL</button>
+    </div>
+
+    <div id="dashboard-section" class="hidden">
+        <div class="cyber-banner">
+            <div style="position: relative; z-index: 2; max-width: 600px;">
+                <span style="background-color: var(--neon-primary); color: #020617; padding: 6px 14px; font-size: 0.8rem; font-weight: bold; border-radius: 20px;">SYSTEM NODE ONLINE</span>
+                <h2 style="font-size: 3.2rem; margin: 20px 0 12px 0; font-weight: 900;">QUANTUM DECK</h2>
+                <p style="color: #94a3b8; font-size: 1.2rem; line-height: 1.7; margin-bottom: 25px;">Welcome to the active grid. Click any product picture module to scan advanced technical descriptions and look over distinct angle photography profiles.</p>
+                <button class="btn-primary" style="width: auto; padding: 14px 35px;" onclick="document.getElementById('searchBar').scrollIntoView({behavior: 'smooth'});">SCAN DATA MATRIX ↓</button>
+            </div>
+        </div>
+
+        <h1>Welcome to BuzzGadget Pro</h1>
+        <p class="subtitle">Explore our premium collection of tech and accessories from our lunar view node.</p>
+
+        <div class="search-filter-bar">
+            <input type="text" id="searchBar" class="search-input" placeholder="🔍 Search active hardware..." oninput="filterProducts()">
+            <div class="category-buttons">
+                <button class="btn-filter active" onclick="filterCategory('All', this)">All Nodes</button>
+                <button class="btn-filter" onclick="filterCategory('Gaming', this)">Gaming</button>
+                <button class="btn-filter" onclick="filterCategory('Audio', this)">Audio</button>
+                <button class="btn-filter" onclick="filterCategory('Gear', this)">Accessories</button>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div id="products-list" class="products-container"></div>
+
+            <div class="cart-container">
+                <h2 class="cart-title">Order Matrix 🛒</h2>
+                <ul id="cart-items" class="cart-items-list"><p style="color: #64748b; text-align: center;">Your cart is empty</p></ul>
+                <div class="coupon-section">
+                    <input type="text" id="couponCode" class="coupon-input" placeholder="PROTOCOL CODE">
+                    <button class="btn-coupon" onclick="applyCoupon()">APPLY</button>
+                </div>
+                <p id="coupon-message" style="font-size:0.85rem; color: var(--neon-primary); margin:8px 0 0 0; display:none;"></p>
+                <div class="cart-total" style="color: #ffffff; font-size: 1.2rem; font-weight: bold; display: flex; justify-content: space-between; margin-top: 25px; border-top: 2px solid rgba(200,200,200,0.1); padding-top: 15px;">
+                    <span>MATRIX TOTAL:</span><span id="cart-total-price" style="color: var(--neon-primary);">₹0.00</span>
+                </div>
+
+                <div class="spend-chart-box">
+                    <div class="chart-title">📊 Spend Analytics Node</div>
+                    <div class="chart-row"><div class="chart-label-group"><span>Gaming Setup</span><span id="pct-gaming">0%</span></div><div class="chart-track"><div id="bar-gaming" class="chart-fill"></div></div></div>
+                    <div class="chart-row"><div class="chart-label-group"><span>Audio Deck</span><span id="pct-audio">0%</span></div><div class="chart-track"><div id="bar-audio" class="chart-fill"></div></div></div>
+                    <div class="chart-row"><div class="chart-label-group"><span>Accessories</span><span id="pct-gear">0%</span></div><div class="chart-track"><div id="bar-gear" class="chart-fill"></div></div></div>
+                </div>
+                <button class="btn-primary" style="margin-top: 25px;" onclick="checkoutOrder()">EXECUTE SECURE ORDER</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="productDescModal" class="modal-overlay hidden">
+        <div class="desc-modal-content">
+            <button class="close-desc-btn" onclick="closeDescModal()">✕</button>
+            
+            <div class="desc-left-node">
+                <img id="modalMasterImage" src="" alt="Master View" class="master-view-img">
+                <div class="angle-thumbnails-deck" id="modalThumbnailsDeck"></div>
+            </div>
+
+            <div class="desc-right-node">
+                <div>
+                    <span id="modalCategoryTag" style="color: var(--neon-primary); font-size: 0.8rem; font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase;">CATEGORY</span>
+                    <h2 id="modalProductTitle" style="color: #ffffff; margin: 5px 0 10px 0; font-size: 1.75rem; font-weight: 900;">Product Core Name</h2>
+                    <div id="modalStarsRow" style="margin-bottom: 15px;"></div>
+                    <div id="modalStockStatus" style="font-size: 0.9rem; font-weight: bold; margin-bottom: 15px;">Stock Level Status</div>
+                    
+                    <p style="color: #cbd5e1; font-size: 0.95rem; font-weight: bold; margin-bottom: 6px;">📋 OVERLAY SPECIFICATIONS:</p>
+                    <div id="modalSpecsContainer" class="spec-list-container"></div>
+                </div>
+
+                <div>
+                    <div id="modalProductPrice" style="font-size: 1.8rem; font-weight: bold; color: var(--neon-primary); margin-bottom: 15px;">₹0.00</div>
+                    <button id="modalAddToCartBtn" class="btn-primary">SECURE DECK TO ORDER MATRIX</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="successModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2 style="color: var(--neon-primary); font-weight: 900;">⚡ OPERATION DISPATCH GENERATED</h2>
+            <div class="timer-box" id="countdownClock">00:45:00:00</div>
+            <div style="background-color:#020617; border: 1px dashed var(--neon-primary); padding:12px; border-radius:8px; font-family:monospace; margin-bottom:20px;">
+                <span style="color:#64748b;">TX_HASH: </span><span id="orderIdSpan" style="color:#ffffff; font-weight:bold;">GH-000000X</span>
+            </div>
+            <button class="btn-primary" style="background: #2ed573; color:#000000; margin-bottom:12px;" onclick="downloadInvoicePDF()">📥 DOWNLOAD DIGITAL INVOICE</button>
+            <button class="btn-primary" onclick="closeModal()">RETURN TO MAIN GRID</button>
+        </div>
+    </div>
+
+    <script>
+        let allProducts = []; let shoppingCart = []; let currentCategory = 'All'; let appliedDiscount = 0; let isAudioMuted = false;
+        let productInventory = {}; let productRatings = {}; let countdownInterval = null;
+
+        const productSpecProfiles = {
+            Audio: "• Core Drivers: 40mm Dynamic Neodymium Ring\n• Frequency Range: 20Hz - 20,000Hz Ultra Low Delay\n• Power Architecture: 45 Hours Backup Battery Shell\n• Connectivity Stream: HyperSync Low Latency Codec v5.3\n• Sound Profile: Deep Bass Acoustic Cyber Isolation Matrix",
+            Gaming: "• Tracking Engine: HyperPrecision Core Optical Sensor\n• DPI Range Index: 200 to 16,000 Adjustable DPI Matrix\n• Macro Mapping: 7 Programmable Mechanical Switches\n• Lighting Core: Neon Mesh RGB Chroma Configurable Strips\n• Switch Durability: 50 Million Rated Sharp Click Cycles",
+            Gear: "• Material Matrix: Premium Brushed Aluminum Mesh Armor\n• Ergo Interface: Anti-Slip Double Layer Mechanical Weave\n• Port Mapping: High-Velocity Passthrough Interconnect Node\n• Shield Node: Water Resistant Industrial Core Membrane\n• Certification Protocol: Enterprise Grade Long Life Engineering"
+        };
+
+        function playHeavyCyberStartupSound() {
+            if (isAudioMuted) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioContext();
+                const osc1 = ctx.createOscillator(); const gain1 = ctx.createGain();
+                osc1.type = 'sawtooth'; osc1.frequency.setValueAtTime(65, ctx.currentTime);
+                osc1.frequency.linearRampToValueAtTime(130, ctx.currentTime + 1.2);
+                gain1.gain.setValueAtTime(0.3, ctx.currentTime); gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5);
+                
+                const osc2 = ctx.createOscillator(); const gain2 = ctx.createGain();
+                osc2.type = 'triangle'; osc2.frequency.setValueAtTime(260, ctx.currentTime); 
+                osc2.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + 1.0); 
+                gain2.gain.setValueAtTime(0.2, ctx.currentTime); gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.5);
+
+                const filter = ctx.createBiquadFilter(); filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(200, ctx.currentTime); filter.frequency.linearRampToValueAtTime(1200, ctx.currentTime + 0.8);
+
+                osc1.connect(filter); osc2.connect(filter); filter.connect(ctx.destination);
+                osc1.start(); osc2.start(); osc1.stop(ctx.currentTime + 1.6); osc2.stop(ctx.currentTime + 1.6);
+            } catch(e) {}
+        }
+
+        function playSubtleClick() {
+            if (isAudioMuted) return;
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext; if (!AudioContext) return;
+                const ctx = new AudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain();
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.type = 'sine'; osc.frequency.setValueAtTime(520, ctx.currentTime); 
+                osc.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.06); 
+                gain.gain.setValueAtTime(0.25, ctx.currentTime); gain.gain.linearRampToValueAtTime(0.001, ctx.currentTime + 0.06);
+                osc.start(); osc.stop(ctx.currentTime + 0.06);
+            } catch (e) {}
+        }
+
+        function breakSplashGate() { playHeavyCyberStartupSound(); document.getElementById('splashScreen').classList.add('slide-up'); }
+        function toggleAudioFX() { isAudioMuted = !isAudioMuted; const btn = document.getElementById('sfxToggle'); btn.innerText = isAudioMuted ? "🔇 SFX MUTED" : "🔊 SFX ACTIVE"; if(isAudioMuted) btn.classList.add('muted'); else btn.classList.remove('muted'); }
+        function toggleCyberTheme() { const body = document.body; document.getElementById('theme-label').innerText = body.classList.toggle('pink-theme') ? "PINK MATRIX" : "CYAN MODE"; playSubtleClick(); }
+
+        async function handleLogin() {
+            if(document.getElementById('username').value.trim() === 'abuzar') {
+                document.getElementById('login-section').style.display = 'none'; document.getElementById('dashboard-section').classList.remove('hidden');
+                playSubtleClick(); loadProducts();
+            } else { alert("Access Denied!"); }
+        }
+
+        async function loadProducts() {
+            try {
+                const response = await fetch('/api/products'); allProducts = await response.json();
+                allProducts.forEach((p, idx) => {
+                    if([0,3,6,12].includes(idx)) p.category = 'Audio';
+                    else if([2,5,7,14].includes(idx)) p.category = 'Gaming';
+                    else p.category = 'Gear';
+                    if(!productInventory[p.id]) {
+                        productInventory[p.id] = Math.floor(Math.random() * 6) + 2; productRatings[p.id] = Math.floor(Math.random() * 2) + 4;  
+                    }
+                });
+                renderProductGrid(allProducts);
+            } catch (error) { console.error(error); }
+        }
+
+        function renderProductGrid(productsList) {
+            const container = document.getElementById('products-list'); container.innerHTML = '';
+            productsList.forEach(product => {
+                const stockCount = productInventory[product.id];
+                let stockHTML = `<div class="stock-tag stock-in">In Stock: ${stockCount} units</div>`;
+                let disableBtn = '';
+                if(stockCount <= 3 && stockCount > 0) stockHTML = `<div class="stock-tag stock-low">⚠️ Critical Stock: Only ${stockCount} Left!</div>`;
+                else if(stockCount === 0) { stockHTML = `<div class="stock-tag stock-out">❌ Out of Stock Module</div>`; disableBtn = 'disabled'; }
+
+                let starNodeHTML = `<div class="rating-stars">`;
+                for(let i=1; i<=5; i++) { starNodeHTML += `<span class="star ${i <= productRatings[product.id] ? 'active' : ''}" onclick="event.stopPropagation(); updateStarNode(${product.id}, ${i})">★</span>`; }
+                starNodeHTML += `</div>`;
+
+                const card = `
+                    <div class="product-card">
+                        <div class="img-wrapper" onclick="openProductDescModal(${product.id})">
+                            <img src="${product.image}" alt="${product.name}" class="product-img">
+                        </div>
+                        <h3 class="product-title">${product.name}</h3>
+                        ${stockHTML} ${starNodeHTML}
+                        <p class="product-price">${product.price}</p>
+                        <button class="btn-primary" ${disableBtn} onclick="addToCart(${product.id}, '${product.name}', ${product.numericPrice}, '${product.category}')">
+                            ${stockCount === 0 ? 'Out of Stock' : 'Add to Cart'}
+                        </button>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function openProductDescModal(productId) {
+            const product = allProducts.find(p => p.id === productId); if(!product) return;
+            playSubtleClick();
+            document.getElementById('modalCategoryTag').innerText = `${product.category} MODULE NODE`;
+            document.getElementById('modalProductTitle').innerText = product.name;
+            document.getElementById('modalProductPrice').innerText = product.price;
+            
+            const cleanSpecsText = productSpecProfiles[product.category] || "• High durability hardware device";
+            document.getElementById('modalSpecsContainer').innerText = cleanSpecsText;
+
+            const stockCount = productInventory[product.id]; const stockBox = document.getElementById('modalStockStatus');
+            if(stockCount > 3) { stockBox.className = "stock-tag stock-in"; stockBox.innerText = `🟢 SECURE STOCK: ${stockCount} MODULES AVAILABE`; }
+            else if(stockCount <= 3 && stockCount > 0) { stockBox.className = "stock-tag stock-low"; stockBox.innerText = `⚠️ CRITICAL PIPELINE STATUS: ONLY ${stockCount} LEFT!`; }
+            else { stockBox.className = "stock-tag stock-out"; stockBox.innerText = "❌ PIPELINE OFFLINE: OUT OF STOCK"; }
+
+            const starsBox = document.getElementById('modalStarsRow'); starsBox.innerHTML = '';
+            for(let i=1; i<=5; i++) { starsBox.innerHTML += `<span class="star ${i <= productRatings[product.id] ? 'active' : ''}" style="cursor:default; font-size:1.4rem;">★</span>`; }
+
+            const masterImg = document.getElementById('modalMasterImage'); masterImg.src = product.image; masterImg.style.filter = "none";
+            const thumbsDeck = document.getElementById('modalThumbnailsDeck'); thumbsDeck.innerHTML = '';
+            const filterTransforms = ["none", "hue-rotate(60deg) saturate(1.2)", "contrast(1.4) brightness(0.9)"];
+
+            for(let i=0; i<3; i++) {
+                const thumb = document.createElement('img'); thumb.src = product.image; thumb.className = `thumb-node ${i===0?'active-thumb':''}`;
+                thumb.style.filter = filterTransforms[i];
+                thumb.onclick = function() {
+                    document.querySelectorAll('.thumb-node').forEach(t => t.classList.remove('active-thumb')); thumb.classList.add('active-thumb');
+                    masterImg.src = product.image; masterImg.style.filter = filterTransforms[i]; playSubtleClick();
+                };
+                thumbsDeck.appendChild(thumb);
+            }
+            const actionBtn = document.getElementById('modalAddToCartBtn'); actionBtn.disabled = stockCount === 0;
+            actionBtn.innerText = stockCount === 0 ? "PIPELINE LOCK: OUT OF STOCK" : "SECURE DECK TO ORDER MATRIX";
+            actionBtn.onclick = function() { addToCart(product.id, product.name, product.numericPrice, product.category); closeDescModal(); };
+            document.getElementById('productDescModal').classList.remove('hidden');
+        }
+
+        function closeDescModal() { document.getElementById('productDescModal').classList.add('hidden'); playSubtleClick(); }
+        function updateStarNode(productId, newRating) { productRatings[productId] = newRating; playSubtleClick(); filterProducts(); }
+
+        function addToCart(id, name, price, category) {
+            if(productInventory[id] > 0) {
+                productInventory[id]--; shoppingCart.push({ id, name, price, category });
+                playSubtleClick(); filterProducts(); updateCartUI();
+            }
+        }
+
+        function removeFromCart(index) {
+            const returnedItem = shoppingCart[index]; productInventory[returnedItem.id]++;
+            shoppingCart.splice(index, 1); playSubtleClick(); filterProducts(); updateCartUI();
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('searchBar').value.toLowerCase().trim();
+            const filtered = allProducts.filter(p => p.name.toLowerCase().includes(query) && (currentCategory === 'All' || p.category === currentCategory));
+            renderProductGrid(filtered);
+        }
+
+        function filterCategory(category, buttonElement) {
+            currentCategory = category; document.querySelectorAll('.btn-filter').forEach(btn => btn.classList.remove('active'));
+            buttonElement.classList.add('active'); playSubtleClick(); filterProducts();
+        }
+
+        function applyCoupon() {
+            const code = document.getElementById('couponCode').value.toUpperCase().trim();
+            const msg = document.getElementById('coupon-message'); msg.style.display = 'block';
+            if(code === 'ABUZAR50') { appliedDiscount = 0.50; msg.innerText = "⚡ DISCOUNT OVERRIDE INJECTED!"; msg.style.color = "#2ed573"; playSubtleClick(); }
+            else { appliedDiscount = 0; msg.innerText = "❌ OVERRIDE FAILURE."; msg.style.color = "#ff4757"; playSubtleClick(); }
+            updateCartUI();
+        }
+
+        function updateSpendAnalytics() {
+            let totalKharcha = { Gaming: 0, Audio: 0, Gear: 0 }; let globalTotal = 0;
+            shoppingCart.forEach(item => { totalKharcha[item.category] += item.price; globalTotal += item.price; });
+            ['Gaming', 'Audio', 'Gear'].forEach(cat => {
+                let percentage = globalTotal === 0 ? 0 : Math.round((totalKharcha[cat] / globalTotal) * 100);
+                document.getElementById(`pct-${cat.toLowerCase()}`).innerText = `${percentage}%`;
+                document.getElementById(`bar-${cat.toLowerCase()}`).style.width = `${percentage}%`;
+            });
+        }
+
+        function updateCartUI() {
+            const cartList = document.getElementById('cart-items'); const totalSpan = document.getElementById('cart-total-price');
+            if (shoppingCart.length === 0) { cartList.innerHTML = '<p style="color: #64748b; text-align: center;">Your cart is empty</p>'; totalSpan.innerText = '₹0.00'; updateSpendAnalytics(); return; }
+            cartList.innerHTML = ''; let subtotal = 0;
+            shoppingCart.forEach((item, index) => {
+                cartList.innerHTML += `
+                    <li class="cart-item">
+                        <div style="display:flex; flex-direction:column;"><span>${item.name}</span><strong style="color: var(--neon-primary);">₹${item.price.toLocaleString('en-IN')}</strong></div>
+                        <button class="btn-delete" onclick="removeFromCart(${index})">❌</button>
+                    </li>
+                `;
+                subtotal += item.price;
+            });
+            let finalPrice = subtotal - (subtotal * appliedDiscount); totalSpan.innerText = `₹${finalPrice.toLocaleString('en-IN')}`;
+            updateSpendAnalytics();
+        }
+
+        let dynamicGeneratedTxHash = "";
+        function initializeDispatchTimer() {
+            let distance = 45 * 60 * 1000; if (countdownInterval) clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                distance -= 30; if (distance < 0) { clearInterval(countdownInterval); document.getElementById("countdownClock").innerText = "DISPATCHED"; return; }
+                let hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                let minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                let seconds = Math.floor((distance % (1000 * 60)) / 1000); let ms = Math.floor((distance % 1000) / 10);
+                const f = num => String(num).padStart(2, '0');
+                document.getElementById("countdownClock").innerText = `${f(hours)}:${f(minutes)}:${f(seconds)}:${f(ms)}`;
+            }, 30);
+        }
+
+        function checkoutOrder() {
+            if(shoppingCart.length === 0) { alert("Matrix empty."); return; }
+            dynamicGeneratedTxHash = "SYS-TX-" + Math.floor(100000 + Math.random() * 900000) + "X";
+            document.getElementById('orderIdSpan').innerText = dynamicGeneratedTxHash; document.getElementById('successModal').classList.remove('hidden');
+            playSubtleClick(); initializeDispatchTimer();
+        }
+
+        document.addEventListener('click', () => {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (AudioContext) { const tempCtx = new AudioContext(); if (tempCtx.state === 'suspended') tempCtx.resume(); }
+        }, { once: true });
+
+        function downloadInvoicePDF() {
+            let subtotal = 0;
+            let invoiceData = `==================================================\n           BUZZGADGET PRO ENTERPRISE INVOICE           \n==================================================\n`;
+            invoiceData += `TRANSACTION HASH: ${dynamicGeneratedTxHash}\nDATE GENERATED: ${new Date().toLocaleString()}\nCLIENT AGENT: Abuzar Ansari\n--------------------------------------------------\n`;
+            shoppingCart.forEach((item, idx) => { let spacing = " ".repeat(38 - item.name.length); invoiceData += `${idx+1}. ${item.name}${spacing}INR ${item.price.toLocaleString('en-IN')}\n`; subtotal += item.price; });
+            invoiceData += `--------------------------------------------------\nSUBTOTAL:                             INR ${subtotal.toLocaleString('en-IN')}\n`;
+            if(appliedDiscount > 0) invoiceData += `DISCOUNT PROTOCOL:                    -${appliedDiscount*100}%\n`;
+            let grandTotal = subtotal - (subtotal * appliedDiscount); invoiceData += `TOTAL PAYABLE BILL:                   INR ${grandTotal.toLocaleString('en-IN')}\n==================================================\n`;
+            const dataBlob = new Blob([invoiceData], { type: 'text/plain' }); const temporaryAnchor = document.createElement('a');
+            temporaryAnchor.href = URL.createObjectURL(dataBlob); temporaryAnchor.download = `Invoice_${dynamicGeneratedTxHash}.txt`;
+            document.body.appendChild(temporaryAnchor); temporaryAnchor.click(); document.body.removeChild(temporaryAnchor);
+        }
+
+        function closeModal() { if (countdownInterval) clearInterval(countdownInterval); shoppingCart = []; appliedDiscount = 0; document.getElementById('couponCode').value = ''; document.getElementById('coupon-message').style.display = 'none'; document.getElementById('successModal').classList.add('hidden'); updateCartUI(); }
+    </script>
+</body>
+</html>
